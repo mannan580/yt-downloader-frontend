@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Downloader Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      color: #38bdf8;
+    }
+
+    input {
+      width: 70%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    #preview {
+      margin-top: 20px;
+    }
+
+    img {
+      max-width: 300px;
+      border-radius: 10px;
+    }
+
+    #status {
+      margin-top: 20px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🚀 YouTube Downloader PRO</h1>
+
+  <input id="url" placeholder="Paste YouTube URL here" />
+  <br>
+
+  <button onclick="getInfo()">Preview</button>
+  <br>
+
+  <button onclick="download('mp4')">Download 1080p MP4</button>
+  <button onclick="download('mp3')">Download MP3</button>
+
+  <div id="preview"></div>
+  <p id="status"></p>
+
+  <script>
+    const BACKEND = "https://yt-downloader-production-b8f7.up.railway.app/";
+
+    async function getInfo() {
+      const url = document.getElementById('url').value;
+      if (!url) return alert('Enter URL');
+
+      document.getElementById('status').innerText = "Fetching video info...";
+
+      try {
+        const res = await fetch(`${BACKEND}/info?url=${encodeURIComponent(url)}`);
+        const data = await res.json();
+
+        document.getElementById('preview').innerHTML = `
+          <h3>${data.title}</h3>
+          <img src="${data.thumbnail}" />
+          <p>Duration: ${Math.floor(data.duration / 60)} min</p>
+        `;
+
+        document.getElementById('status').innerText = "Ready to download!";
+      } catch (err) {
+        document.getElementById('status').innerText = "Error fetching info";
+      }
+    }
+
+    function download(type) {
+      const url = document.getElementById('url').value;
+
+      if (!url) {
+        alert('Enter URL');
+        return;
+      }
+
+      document.getElementById('status').innerText = "Starting download...";
+
+      const link = document.createElement('a');
+      link.href = `${BACKEND}/download?url=${encodeURIComponent(url)}&type=${type}&quality=1080`;
+      link.click();
+
+      document.getElementById('status').innerText = "Download started!";
+    }
+  </script>
+
+</body>
+</html>
